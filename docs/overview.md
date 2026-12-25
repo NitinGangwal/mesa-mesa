@@ -21,6 +21,7 @@ The skeleton of a model might look like this:
 import mesa
 from mesa.discrete_space import CellAgent
 
+
 class MyAgent(CellAgent):
     def __init__(self, model, age):
         super().__init__(model)
@@ -31,10 +32,13 @@ class MyAgent(CellAgent):
         print(f"Agent {self.unique_id} now is {self.age} years old")
         # Whatever else the agent does when activated
 
+
 class MyModel(mesa.Model):
     def __init__(self, n_agents):
         super().__init__()
-        self.grid = mesa.discrete_space.OrthogonalMooreGrid((10, 10), torus=True, random=self.random)
+        self.grid = mesa.discrete_space.OrthogonalMooreGrid(
+            (10, 10), torus=True, random=self.random
+        )
         initial_ages = self.rng.integers(0, 80, size=n_agents)
         agents = MyAgent.create_agents(self, n_agents, initial_ages)
         for agent in agents:
@@ -61,10 +65,14 @@ Mesa implements discrete spaces through the `mesa.discrete_space` module, using 
 1. **Grid-based Spaces:**
    ```python
    # Create a Von Neumann grid (4 neighbors per cell)
-   grid = mesa.discrete_space.OrthogonalVonNeumannGrid((width, height), torus=False, random=model.random)
+   grid = mesa.discrete_space.OrthogonalVonNeumannGrid(
+       (width, height), torus=False, random=model.random
+   )
 
    # Create a Moore grid (8 neighbors per cell)
-   grid = mesa.discrete_space.OrthogonalMooreGrid((width, height), torus=True, random=model.random)
+   grid = mesa.discrete_space.OrthogonalMooreGrid(
+       (width, height), torus=True, random=model.random
+   )
 
    # Create a hexagonal grid
    grid = mesa.discrete_space.HexGrid((width, height), torus=False, random=model.random)
@@ -118,7 +126,7 @@ Use the time advancement methods on `Model` to run your simulation:
 
 ```python
 model = MyModel(5)
-model.run_for(10)     # Run for 10 time units
+model.run_for(10)  # Run for 10 time units
 model.run_until(15)  # Run until absolute time 15
 ```
 By default, the model's `step()` method is scheduled to run every 1.0 time units, so `model.run_for(10)` executes 10 steps.
@@ -147,8 +155,8 @@ Mesa supports event-based time progression directly on the `Model`:
 
 ```python
 # Schedule one-off events
-model.schedule_event(some_function, at=25.0)     # At absolute time
-model.schedule_event(some_function, after=5.0)   # Relative to now
+model.schedule_event(some_function, at=25.0)  # At absolute time
+model.schedule_event(some_function, after=5.0)  # Relative to now
 model.schedule_event(some_function, after=5.0, function_args=[agent])  # With arguments
 
 # Cancel a scheduled event
@@ -158,13 +166,15 @@ event.cancel()
 # Schedule recurring events
 from mesa.time import Schedule
 
-model.schedule_recurring(func, Schedule(interval=10))            # Every 10 time units
-model.schedule_recurring(func, Schedule(interval=10, start=0))   # Starting immediately
-model.schedule_recurring(func, Schedule(interval=1.0, count=10)) # Limited to 10 executions
+model.schedule_recurring(func, Schedule(interval=10))  # Every 10 time units
+model.schedule_recurring(func, Schedule(interval=10, start=0))  # Starting immediately
+model.schedule_recurring(
+    func, Schedule(interval=1.0, count=10)
+)  # Limited to 10 executions
 
 # Pause, resume or cancel a recurring event
 gen = model.schedule_recurring(func, Schedule(interval=5.0))
-gen.pause()   # hold it; resume() continues at now + interval
+gen.pause()  # hold it; resume() continues at now + interval
 gen.resume()
 gen.cancel()  # end it for good
 
@@ -216,7 +226,7 @@ AgentSet offers several methods for efficient agent management:
    grouped_agents = model.agents.groupby("species")
 
    for _, agent_group in grouped_agents:
-      agent_group.shuffle_do("step")
+       agent_group.shuffle_do("step")
    species_counts = grouped_agents.count()
    mean_age_by_group = grouped_agents.agg("age", np.mean)
    ```
@@ -239,13 +249,14 @@ import numpy as np
 
 # ...
 
+
 class MyModel(mesa.Model):
     def __init__(self, n_agents):
         super().__init__()
         # ... (model initialization code)
         self.datacollector = mesa.DataCollector(
             model_reporters={"mean_age": lambda m: m.agents.agg("age", np.mean)},
-            agent_reporters={"age": "age"}
+            agent_reporters={"age": "age"},
         )
 
     def step(self):
@@ -290,23 +301,19 @@ def agent_portrayal(agent):
 
 
 model_params = {
-    "n_agents": Slider(
-        label="Number of agents:",
-        value=50,
-        min=1,
-        max=100,
-        step=1
-    )
+    "n_agents": Slider(label="Number of agents:", value=50, min=1, max=100, step=1)
 }
 
 model = MyModel(n_agents=42)
-renderer = SpaceRenderer(model, backend="matplotlib").setup_agents(agent_portrayal).render()
+renderer = (
+    SpaceRenderer(model, backend="matplotlib").setup_agents(agent_portrayal).render()
+)
 
 page = SolaraViz(
     model,
     renderer,
     components=[make_plot_component("mean_age")],
-    model_params=model_params
+    model_params=model_params,
 )
 page
 ```

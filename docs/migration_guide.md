@@ -72,12 +72,15 @@ Subclasses must pass `position` to `super().__init__`, and code that created an 
 agent = MyAgent(space, model)
 agent.position = (1.0, 2.0)
 
+
 class MyAgent(ContinuousSpaceAgent):
     def __init__(self, space, model):
         super().__init__(space, model)
 
+
 # New
 agent = MyAgent(space, model, position=(1.0, 2.0))
+
 
 class MyAgent(ContinuousSpaceAgent):
     def __init__(self, space, model, position):
@@ -162,8 +165,9 @@ Inside the callback, `execution_count` already includes the current run, and `ne
 ```python
 # Old
 gen = model.schedule_recurring(func, Schedule(interval=5.0))
-gen.stop()               # restartable with gen.start()
-gen.stop(); gen.start()  # restart
+gen.stop()  # restartable with gen.start()
+gen.stop()
+gen.start()  # restart
 
 gen = EventGenerator(model, func, Schedule(interval=5.0)).start()
 
@@ -389,6 +393,7 @@ def step(self):
     if self.done:
         self.running = False
 
+
 # New
 def step(self):
     ...
@@ -426,12 +431,14 @@ Reaching the time limit of `run_for()` or `run_until()` pauses the run. Only `st
 
 ```python
 # Old
-MyAgent.create_agents(model, n, wealth=range(n))   # every agent got the same range object
-MyAgent.create_agents(model, 4, wealth=range(3))   # silently broadcast, no error
+MyAgent.create_agents(
+    model, n, wealth=range(n)
+)  # every agent got the same range object
+MyAgent.create_agents(model, 4, wealth=range(3))  # silently broadcast, no error
 
 # New
-MyAgent.create_agents(model, n, wealth=range(n))   # agent i gets i
-MyAgent.create_agents(model, 4, wealth=range(3))   # ValueError
+MyAgent.create_agents(model, n, wealth=range(n))  # agent i gets i
+MyAgent.create_agents(model, 4, wealth=range(3))  # ValueError
 ```
 
 Strings, bytes, `collections.UserString`, `dict` and every `collections.abc.Set` are still broadcast, so sharing a group with every agent -- a `set`, an `AgentSet`, a team of neighbours -- is unchanged. If you were relying on a `range` or a `deque` being broadcast as a single value, wrap it: `wealth=[my_range] * n`, or pass it as a scalar the agent stores itself.
@@ -445,17 +452,21 @@ Strings, bytes, `collections.UserString`, `dict` and every `collections.abc.Set`
 # Old
 from mesa.batchrunner import batch_run
 
-results = pd.DataFrame(batch_run(
-    MyModel,
-    parameters={"n_agents": [10, 20, 30]},
-    iterations=5,
-    max_steps=100,
-))
+results = pd.DataFrame(
+    batch_run(
+        MyModel,
+        parameters={"n_agents": [10, 20, 30]},
+        iterations=5,
+        max_steps=100,
+    )
+)
 
 # New
 from mesa.experimental.scenarios import RunConfiguration, Scenario, run_scenarios
 
-scenarios = Scenario.from_dataframe(param_df, replications=5)  # one row per n_agents value
+scenarios = Scenario.from_dataframe(
+    param_df, replications=5
+)  # one row per n_agents value
 config = RunConfiguration(MyModel, until=100)
 store = run_scenarios(scenarios, config)
 ```
@@ -526,10 +537,14 @@ Reassigning `grid.sugar = new_array` instead of mutating it in place (`grid.suga
 
 ```python
 # Old
-drawer = NetworkSpaceDrawer(space, layout_alg=nx.spring_layout, layout_kwargs={"seed": 0})
+drawer = NetworkSpaceDrawer(
+    space, layout_alg=nx.spring_layout, layout_kwargs={"seed": 0}
+)
 
 # New
-space = Network(graph, layout=lambda g: nx.spring_layout(g, seed=0), random=model.random)
+space = Network(
+    graph, layout=lambda g: nx.spring_layout(g, seed=0), random=model.random
+)
 ```
 
 - Ref: [#4440](https://github.com/mesa/mesa/issues/4440)
@@ -557,7 +572,9 @@ SolaraViz(model, components=[make_space_component(agent_portrayal)])
 # New
 from mesa.visualization import SolaraViz, SpaceRenderer
 
-renderer = SpaceRenderer(model, backend="matplotlib").setup_agents(agent_portrayal).render()
+renderer = (
+    SpaceRenderer(model, backend="matplotlib").setup_agents(agent_portrayal).render()
+)
 SolaraViz(model, renderer)
 ```
 
@@ -591,7 +608,7 @@ for _ in range(10):
     model.step()
 
 # New
-model.run_for(10)    # Functionally equivalent for standard ABMs
+model.run_for(10)  # Functionally equivalent for standard ABMs
 model.run_until(10)  # You can now also run until a specific time
 ```
 `run_for(1)` produces identical results to `step()` for traditional models.
@@ -600,7 +617,7 @@ model.run_until(10)  # You can now also run until a specific time
 
 ```python
 # Schedule a single event at or after a specific time
-model.schedule_event(callback, at=50.0)    # Absolute time
+model.schedule_event(callback, at=50.0)  # Absolute time
 model.schedule_event(callback, after=5.0)  # Relative time
 
 # Cancel if needed
@@ -613,8 +630,12 @@ event.cancel()
 from mesa.time import Schedule
 
 # Schedule an event every 10 time units
-model.schedule_recurring(func, Schedule(interval=10))  # By default, starting after 1 interval (t=10 in this case)
-model.schedule_recurring(func, Schedule(interval=10, start=0))  # Start immediately or at any other time
+model.schedule_recurring(
+    func, Schedule(interval=10)
+)  # By default, starting after 1 interval (t=10 in this case)
+model.schedule_recurring(
+    func, Schedule(interval=10, start=0)
+)  # Start immediately or at any other time
 
 # Save the generator and cancel it when needed
 gen = model.schedule_recurring(func, Schedule(interval=5.0))
@@ -629,6 +650,7 @@ The experimental Simulator classes are now also deprecated.
 ```python
 # Old - ABMSimulator
 from mesa.experimental.devs.simulator import ABMSimulator
+
 simulator = ABMSimulator()
 simulator.setup(model)
 simulator.run_for(100)
@@ -640,6 +662,7 @@ model.run_for(100)
 ```python
 # Old - DEVSimulator
 from mesa.experimental.devs.simulator import DEVSimulator
+
 simulator = DEVSimulator()
 simulator.setup(model)
 simulator.schedule_event_absolute(callback, time=10.5)
@@ -698,7 +721,7 @@ rng_values = rng.integers(0, sys.maxsize, size=(5,))
 results = mesa.batch_run(
     MoneyModel,
     parameters=params,
-    rng=rng_values.tolist(), # we pass the 5 seed values to rng
+    rng=rng_values.tolist(),  # we pass the 5 seed values to rng
     max_steps=100,
     number_processes=1,
     data_collection_period=1,
@@ -724,8 +747,9 @@ def agent_portrayal(agent):
     return {
         "color": "white" if agent.state == 0 else "black",
         "marker": "s",
-        "size": "30"
+        "size": "30",
     }
+
 
 # New
 def agent_portrayal(agent):
@@ -749,6 +773,7 @@ propertylayer_portrayal = {
         "vmax": 10,
     }
 }
+
 
 # New
 def propertylayer_portrayal(layer):
@@ -873,7 +898,9 @@ Make sure all your model classes explicitly call `super().__init__()` in their `
 ```python
 class MyModel(mesa.Model):
     def __init__(self, some_arg_I_need, seed=None, some_kwarg_I_need=True):
-        super().__init__(seed=seed)  # Calling super is now required, passing seed is highly recommended
+        super().__init__(
+            seed=seed
+        )  # Calling super is now required, passing seed is highly recommended
         # Your model initialization code here
         # this code uses some_arg_I_need and my_init_kwarg
 ```
@@ -1119,8 +1146,7 @@ SolaraViz(model, components=[make_space_component(agent_portrayal)])
 from mesa.experimental import SolaraViz
 
 
-def make_plot(model):
-    ...
+def make_plot(model): ...
 
 
 SolaraViz(model_cls, model_params, measures=[make_plot, "foo", ["bar", "baz"]])
@@ -1128,7 +1154,14 @@ SolaraViz(model_cls, model_params, measures=[make_plot, "foo", ["bar", "baz"]])
 # new
 from mesa.visualization import SolaraViz, make_plot_component
 
-SolaraViz(model, components=[make_plot, make_plot_component("foo"), make_plot_component("bar", "baz")])
+SolaraViz(
+    model,
+    components=[
+        make_plot,
+        make_plot_component("foo"),
+        make_plot_component("bar", "baz"),
+    ],
+)
 ```
 
 #### Plotting text
@@ -1139,16 +1172,20 @@ To plot model-dependent text the experimental SolaraViz provided a `make_text` f
 # old
 from mesa.experimental import SolaraViz, make_text
 
+
 def show_steps(model):
     return f"Steps: {model.steps}"
+
 
 SolaraViz(model_cls, model_params, measures=make_text(show_steps))
 
 # new
 from mesa.visualisation import SolaraViz
 
+
 def show_steps(model):
     return f"Steps: {model.steps}"
+
 
 SolaraViz(model, components=[show_steps])
 ```

@@ -41,13 +41,15 @@ alice = Agent(model)
 bob = Agent(model)
 team = model.meta_agents.create("Team", [alice, bob])  # create a group of agents
 
-model.meta_agents.add_member("Team", Agent(model))    # add members
-model.meta_agents.members_of("Team")                  # who belongs to a group
-model.meta_agents.groups_of(alice)                    # which groups an agent belongs to
-model.meta_agents.query_memberships(alice)            # full membership snapshot for one entity
-model.meta_agents.at_level(1, root=team)              # walk nested levels
-model.meta_agents.dissolve(team)                      # dissolve a group
-model.meta_agents.find_combinations([alice, bob], evaluation_func=score)  # candidate groups
+model.meta_agents.add_member("Team", Agent(model))  # add members
+model.meta_agents.members_of("Team")  # who belongs to a group
+model.meta_agents.groups_of(alice)  # which groups an agent belongs to
+model.meta_agents.query_memberships(alice)  # full membership snapshot for one entity
+model.meta_agents.at_level(1, root=team)  # walk nested levels
+model.meta_agents.dissolve(team)  # dissolve a group
+model.meta_agents.find_combinations(
+    [alice, bob], evaluation_func=score
+)  # candidate groups
 ```
 
 Members passed to `create`, and both group and member passed to `add_member`,
@@ -129,11 +131,11 @@ team = groups.create(
     meta_methods={"request_join": request_join, "request_leave": request_leave},
 )
 
-print(team.request_join(bob))     # True
-print(team.request_join(carol))   # False: the team is full
-print(team.request_leave(bob))    # True
+print(team.request_join(bob))  # True
+print(team.request_join(carol))  # False: the team is full
+print(team.request_leave(bob))  # True
 print(team.request_leave(alice))  # False: Alice is the last member
-print(team.request_join(carol))   # True: Bob's departure freed a spot
+print(team.request_join(carol))  # True: Bob's departure freed a spot
 ```
 
 Use `team.request_join()` and `team.request_leave()` wherever these rules

@@ -28,20 +28,21 @@ like the built-in `random` library.
 
 ```python
 class AwesomeModel(Model):
-  # ...
-
-  def cool_method(self):
-    interesting_number = self.random.random()
-    print(interesting_number)
-
-class AwesomeAgent(Agent):
-  # ...
-  def __init__(self, model):
-    super().__init__(model)
     # ...
 
-  def my_method(self):
-    random_number = self.random.randint(0, 100)
+    def cool_method(self):
+        interesting_number = self.random.random()
+        print(interesting_number)
+
+
+class AwesomeAgent(Agent):
+    # ...
+    def __init__(self, model):
+        super().__init__(model)
+        # ...
+
+    def my_method(self):
+        random_number = self.random.randint(0, 100)
 ```
 
 `Agent.random` is just a convenient shorthand in the Agent class to `self.model.random`. If you create your own `AgentSet`
@@ -60,14 +61,14 @@ argument in its `__init__` and passes it on to `super().__init__()`.
 
 ```python
 class AwesomeModel(Model):
+    def __init__(self, rng=None):
+        super().__init__(rng=rng)
+        ...
 
-  def __init__(self, rng=None):
-    super().__init__(rng=rng)
-    ...
+    def cool_method(self):
+        interesting_number = self.random.random()
+        print(interesting_number)
 
-  def cool_method(self):
-    interesting_number = self.random.random()
-    print(interesting_number)
 
 model0 = AwesomeModel(rng=0)
 model1 = AwesomeModel(rng=0)
